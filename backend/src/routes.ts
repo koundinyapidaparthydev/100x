@@ -2714,7 +2714,7 @@ export function createRouter(store: Store, deps: OrchestratorDeps): Router {
       }
 
       const precheck = precheckConnect(store, req.auth.tenantId, serviceId);
-      if (!precheck.ok) {
+      if (precheck.ok === false) {
         emitAudit(
           store,
           actorFromAuth(req),

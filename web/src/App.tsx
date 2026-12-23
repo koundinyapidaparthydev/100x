@@ -53,8 +53,9 @@ export default function App() {
     <Router>
       <Routes>
         <Route path="/" element={<Home />} />
-        <Route path="/login" element={<Login />} />
-        <Route path="/signup" element={<Signup />} />
+        <Route path="/demo" element={<Navigate to="/console" replace />} />
+        <Route path="/login" element={import.meta.env.VITE_PUBLIC_DEMO ? <Navigate to="/demo" replace /> : <Login />} />
+        <Route path="/signup" element={import.meta.env.VITE_PUBLIC_DEMO ? <Navigate to="/demo" replace /> : <Signup />} />
         <Route path="/auth/callback" element={<AuthCallback />} />
         <Route
           path="/auth/workspace"

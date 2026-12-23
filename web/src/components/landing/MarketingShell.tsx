@@ -52,11 +52,11 @@ export function MarketingShell({
               </NavLink>
             ))}
           </div>
-          <Link to="/login" className="hidden sm:inline-flex">
-            <Button variant="quiet">Log in</Button>
+          <Link to={import.meta.env.VITE_PUBLIC_DEMO ? "/projects/MVP" : "/login"} className="hidden sm:inline-flex">
+            <Button variant="quiet">{import.meta.env.VITE_PUBLIC_DEMO ? "Sample project" : "Log in"}</Button>
           </Link>
-          <Link to="/signup">
-            <Button variant="primary">Sign up</Button>
+          <Link to={import.meta.env.VITE_PUBLIC_DEMO ? "/demo" : "/signup"}>
+            <Button variant="primary">{import.meta.env.VITE_PUBLIC_DEMO ? "Try demo" : "Sign up"}</Button>
           </Link>
         </div>
       </MarketingWidth>
@@ -71,8 +71,8 @@ export function MarketingShell({
             {item.label}
           </NavLink>
         ))}
-        <Link to="/login" className={`shrink-0 ${navClass(false)} py-1.5 sm:hidden`}>
-          Log in
+        <Link to={import.meta.env.VITE_PUBLIC_DEMO ? "/projects/MVP" : "/login"} className={`shrink-0 ${navClass(false)} py-1.5 sm:hidden`}>
+          {import.meta.env.VITE_PUBLIC_DEMO ? "Sample project" : "Log in"}
         </Link>
       </MarketingWidth>
 

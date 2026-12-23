@@ -87,7 +87,7 @@ export default function Topbar({
   const session = readDemoSession();
   const projectContext = getProjectRouteContext(location.pathname);
   const settingsActive = isNavItemActive(location.pathname, ADMIN_ITEM);
-  const canSwitchDemoSeat = isDemoSeatSession(session?.id);
+  const canSwitchDemoSeat = !import.meta.env.VITE_PUBLIC_DEMO && isDemoSeatSession(session?.id);
 
   useEffect(() => {
     if (!session) {
@@ -135,7 +135,7 @@ export default function Topbar({
     } finally {
       clearDemoSession();
       setBusy(false);
-      navigate('/login', { replace: true });
+      if (import.meta.env.VITE_PUBLIC_DEMO) window.location.assign('/'); else navigate('/login', { replace: true });
     }
   };
 

@@ -67,7 +67,7 @@ function ImpactDonut({
 }
 
 export default function Home() {
-  if (readDemoSession()) {
+  if (!import.meta.env.VITE_PUBLIC_DEMO && readDemoSession()) {
     return <Navigate to={postAuthPath()} replace />;
   }
 
@@ -96,9 +96,9 @@ export default function Home() {
                 human — then train custom models and ship skills into Cursor, Claude Code, and more.
               </p>
               <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
-                <Link to="/signup">
+                <Link to={import.meta.env.VITE_PUBLIC_DEMO ? "/demo" : "/signup"}>
                   <Button variant="primary">
-                    Start free <ArrowRight size={16} />
+                    {import.meta.env.VITE_PUBLIC_DEMO ? "Try demo" : "Start free"} <ArrowRight size={16} />
                   </Button>
                 </Link>
                 <Link to="/how-it-works">
@@ -106,7 +106,7 @@ export default function Home() {
                 </Link>
               </div>
               <p className="mt-3 text-sm text-on-surface-variant">
-                Live free workspace. No card required.
+                {import.meta.env.VITE_PUBLIC_DEMO ? "Sample workspace. No login required." : "Live free workspace. No card required."}
               </p>
             </motion.div>
           </MarketingWidth>
@@ -272,19 +272,19 @@ export default function Home() {
           <section className="border-t border-outline-variant/60 py-16 text-center sm:pb-20 sm:pt-20">
             <p className="text-sm font-semibold tracking-tight text-primary">Ready?</p>
             <h2 className="mt-2 font-serif text-3xl tracking-tight sm:text-4xl">
-              Start a free workspace
+              {import.meta.env.VITE_PUBLIC_DEMO ? "Explore the workspace" : "Start a free workspace"}
             </h2>
             <p className="mx-auto mt-3 max-w-lg text-base leading-7 text-on-surface-variant">
-              Connect your stack, triage, set PII rules, and review a draft in a live free workspace.
+              {import.meta.env.VITE_PUBLIC_DEMO ? "Triage sample tickets, check privacy rules and review a sandbox draft." : "Connect your stack, triage, set PII rules, and review a draft in a live free workspace."}
             </p>
             <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-              <Link to="/signup">
+              <Link to={import.meta.env.VITE_PUBLIC_DEMO ? "/demo" : "/signup"}>
                 <Button variant="primary">
-                  Start free <ArrowRight size={16} />
+                  {import.meta.env.VITE_PUBLIC_DEMO ? "Try demo" : "Start free"} <ArrowRight size={16} />
                 </Button>
               </Link>
-              <Link to="/login">
-                <Button variant="secondary">Log in</Button>
+              <Link to={import.meta.env.VITE_PUBLIC_DEMO ? "/projects/MVP" : "/login"}>
+                <Button variant="secondary">{import.meta.env.VITE_PUBLIC_DEMO ? "Sample project" : "Log in"}</Button>
               </Link>
               <Link to="/pricing">
                 <Button variant="quiet">Compare plans</Button>

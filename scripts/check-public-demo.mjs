@@ -1,39 +1,90 @@
-import { chromium } from "@playwright/test";
-import assert from "node:assert/strict";
+import { chromium } from '@playwright/test';
+import assert from 'node:assert/strict';
+
 const browser = await chromium.launch();
-try {
-  for (const width of [1280, 375]) {
-    const page = await browser.newPage({ viewport: { width, height: 850 } });
-    page.setDefaultTimeout(5000);
-    page.on("pageerror", (e) => console.error(e.message));
-    await page.goto(process.argv[2] || "https://kp-100x-demo.web.app");
-    const click = (name) => page.getByRole("button", { name }).click();
-    await click(/Run sandbox/);
-    console.log(width, (await page.innerText("article")).slice(-210));
-    assert.doesNotMatch(await page.innerText(".safe"), /jordan|415/);
-    await click("Reject");
-    await click(/Regenerate/);
-    await page.locator("textarea").fill("Verify staging session expiry.");
-    await click("Approve draft");
-    await page.locator("summary").click();
-    assert.match(await page.innerText("ol"), /Rejected[\s\S]*Approved/);
-    if(width<720) await page.selectOption("select","1"); else await click(/MVP-A/);
-    await click(/Run sandbox/);
-    assert.match(await page.inputValue("textarea"), /Retry once/);
-    if(width<720) await page.selectOption("select","2"); else await click(/MVP-C/);
-    assert.equal(await page.locator("textarea").count(), 0);
-    await click(/Assign to legal/);
-    if(width<720) await page.selectOption("select","0"); else await click(/MVP-B/);
-    assert.match(await page.innerText(".draft"), /Verify staging/);
-    assert.ok(
-      await page.evaluate(
-        () => document.documentElement.scrollWidth <= innerWidth,
-      ),
+const base = process.argv[2] || 'https://kp-100x-demo.web.app';
+
+async function run(width) {
+  const page = await browser.newPage({ viewport: { width, height: 920 } });
+  page.setDefaultTimeout(15000);
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  page.on('request', (req) => {
+    const url = req.url();
+    if (url.includes('/api/v1/')) errors.push(url);
+  });
+  const fit = async () =>
+    assert.equal(
+      await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1),
+      true,
+      page.url(),
     );
-    await click("Reset demo");
-    assert.equal(await page.locator("details").count(), 0);
-    await page.close();
-  }
+
+  await page.goto(base, { waitUntil: 'networkidle' });
+  await page.locator('h1').filter({ hasText: 'Decide what happens' }).waitFor();
+  await fit();
+
+  await page.getByRole('link', { name: /Try demo/i }).first().click();
+  await page.waitForURL('**/console');
+  await page.getByText('Try a ticket →').waitFor();
+  await fit();
+
+  await page.getByRole('link', { name: 'Sample project' }).first().click();
+  await page.getByText('Code MVP sandbox', { exact: true }).first().waitFor();
+  await fit();
+
+  await page.goto(base + '/projects/MVP/work/wi-mvp-b', { waitUntil: 'networkidle' });
+  await page.getByTestId('task-ai-first').click();
+  const draft = page.getByLabel('Edit draft');
+  await draft.waitFor();
+  assert.doesNotMatch(await draft.inputValue(), /jordan.lee|415/);
+  await draft.fill('Verify staging session expiry.');
+  await page.getByRole('button', { name: 'Approve draft' }).click();
+  await page.getByText('Draft approved', { exact: true }).waitFor();
+  await page.reload({ waitUntil: 'networkidle' });
+  await page.getByText('Verify staging session expiry.', { exact: true }).waitFor();
+  await fit();
+
+  await page.goto(base + '/projects/MVP/work/wi-mvp-a', { waitUntil: 'networkidle' });
+  await page.getByRole('button', { name: 'Reject draft' }).click();
+  await page.getByText('Draft rejected', { exact: true }).waitFor();
+  await page.reload({ waitUntil: 'networkidle' });
+  await page.getByText('Draft rejected', { exact: true }).waitFor();
+
+  await page.goto(base + '/audit', { waitUntil: 'networkidle' });
+  const visibleText = (label) =>
+    page.locator('[data-testid="audit-table"]').getByText(label, { exact: true }).locator('visible=true').first();
+  await visibleText('Draft Approved').waitFor();
+  await visibleText('Draft Rejected').waitFor();
+  await fit();
+
+  const blocked = await page.evaluate(async () => {
+    const connect = await fetch('/api/v1/mcp/connections/jira', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ permissionLevel: 'admin' }),
+    });
+    const invite = await fetch('/api/v1/invites', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ email: 'visitor@example.com' }),
+    });
+    return { connect: connect.status, invite: invite.status };
+  });
+  assert.equal(blocked.connect, 403);
+  assert.equal(blocked.invite, 403);
+
+  await page.getByRole('button', { name: 'Reset demo' }).click();
+  await page.waitForURL('**/console');
+  await page.goto(base + '/projects/MVP/work/wi-mvp-b', { waitUntil: 'networkidle' });
+  await page.getByTestId('task-ai-first').waitFor();
+  assert.deepEqual(errors, []);
+  console.log(width, 'passed');
+  await page.close();
+}
+
+try {
+  for (const width of [390, 1440]) await run(width);
 } finally {
   await browser.close();
 }
