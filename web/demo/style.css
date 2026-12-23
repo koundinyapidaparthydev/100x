@@ -1,0 +1,179 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: #f5f7fa;
+  color: #17243c;
+  font: 16px/1.55 system-ui;
+}
+header,
+main {
+  padding: 0 max(5%, (100% - 1080px)/2);
+}
+header {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  background: #122340;
+  color: white;
+  height: 76px;
+  font-size: 14px;
+}
+b {
+  font-size: 30px;
+  letter-spacing: -2px;
+  color: #65e4c8;
+}
+header button {
+  margin-left: auto;
+  background: none;
+  color: white;
+  border-color: #52627e;
+}
+main {
+  margin: 44px auto;
+}
+small {
+  color: #146858;
+  font: 600 12px/1.5 monospace;
+  letter-spacing: 1px;
+}
+h1,
+h2,
+h3 {
+  line-height: 1.2;
+  letter-spacing: -0.04em;
+  margin: 10px 0;
+}
+h1 {
+  font-size: clamp(34px, 5vw, 48px);
+}
+h3 {
+  font-size: 17px;
+  margin-top: 22px;
+}
+p,
+footer {
+  margin: 8px 0 22px;
+  color: #495974;
+}
+section {
+  display: grid;
+  grid-template-columns: 31% 1fr;
+  gap: 24px;
+  align-items: start;
+}
+article,
+button,
+textarea {
+  border: 1px solid #d6dfe8;
+  border-radius: 12px;
+  background: white;
+  color: inherit;
+}
+article {
+  padding: clamp(18px, 3vw, 36px);
+  box-shadow: 0 6px 25px #16233a08;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+button {
+  cursor: pointer;
+  padding: 11px 17px;
+  font: 600 14px system-ui;
+}
+button:hover {
+  border-color: #16967b;
+}
+button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+aside button {
+  display: block;
+  text-align: left;
+  width: 100%;
+  padding: 20px;
+  margin-bottom: 12px;
+  color: #52647c;
+  font-weight: 400;
+}
+aside strong {
+  display: block;
+  margin: 8px 0;
+  font-size: 17px;
+  color: #17243c;
+}
+[aria-pressed="true"],
+.safe {
+  background: #e6f7f2;
+  border-color: #17816b;
+}
+.safe,
+textarea {
+  padding: 14px;
+  border-radius: 8px;
+  font-size: 15px;
+}
+textarea {
+  width: 100%;
+  min-height: 165px;
+  font: 15px/1.6 system-ui;
+  resize: vertical;
+}
+.draft {
+  white-space: pre-wrap;
+}
+.primary {
+  background: #106555;
+  color: white;
+  margin: 14px 10px 0 0;
+  border: 0;
+}
+.primary:hover {
+  background: #12493e;
+}
+details,
+footer {
+  margin-top: 24px;
+  font-size: 14px;
+}
+summary {
+  cursor: pointer;
+  border-top: 1px solid #dde4ec;
+  padding-top: 16px;
+  font-weight: 600;
+}
+a,
+[role="status"] {
+  color: #106555;
+}
+@media (max-width: 720px) {
+  header span {
+    display: none;
+  }
+  main {
+    margin: 20px auto;
+  }
+  section {
+    display: block;
+  }
+  aside {
+    display: flex;
+    gap: 6px;
+  }
+  aside button {
+    padding: 9px;
+    font-size: 11px;
+  }
+  aside strong {
+    font-size: 13px;
+  }
+  small {
+    letter-spacing: 0;
+  }
+  textarea {
+    min-height: 240px;
+  }
+}

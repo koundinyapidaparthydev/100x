@@ -591,6 +591,14 @@ export function createRouter(store: Store, deps: OrchestratorDeps): Router {
     });
   });
 
+  router.use('/demo', (_req, res, next) => {
+    if (!demoAuthEnabled()) {
+      res.sendStatus(404);
+      return;
+    }
+    next();
+  });
+
   router.get('/demo/status', (_req, res) => {
     const seeded = hasDemoSeed(store);
     res.json({

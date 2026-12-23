@@ -1,0 +1,24 @@
+{
+  "hosting": {
+    "site": "kp-100x-demo",
+    "public": "web/demo/dist",
+    "predeploy": [
+      "npm run build:demo"
+    ],
+    "headers": [
+      {
+        "source": "**",
+        "headers": [
+          {
+            "key": "Content-Security-Policy",
+            "value": "default-src 'self'; connect-src 'none'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
+          },
+          {
+            "key": "X-Content-Type-Options",
+            "value": "nosniff"
+          }
+        ]
+      }
+    ]
+  }
+}

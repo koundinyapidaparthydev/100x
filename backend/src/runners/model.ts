@@ -275,6 +275,19 @@ export class SandboxModelRunner implements ModelRunner {
 
   async run(input: ModelRunInput): Promise<ModelRunResult> {
     const { workItem, sanitized, sanitizedTitle, targetCompletionPercent, policy } = input;
+    const steps = workItem.id === 'wi-mvp-b' ? [
+      'Sign in on staging and leave the tab idle until the session expires.',
+      'Open a protected page and record the redirect and response status without copying cookies.',
+      'Repeat in a fresh session. Compare both results and attach a sanitized trace.',
+    ] : workItem.id === 'wi-mvp-a' ? [
+      'Stub the runner to return whitespace, then a valid draft.',
+      'Retry once when the trimmed draft is empty. Attach only the successful response.',
+      'Test two empty responses. Expect a failed job, a clear error and no attachment.',
+    ] : [
+      'Restate scope: ' + sanitizedTitle.toLowerCase() + '.',
+      'Identify touched modules and write a failing test sketch.',
+      'Produce a draft patch for human review.',
+    ];
     const draft = [
       `# AI Draft (${targetCompletionPercent}% target) — ${workItem.board.issueKey}: ${sanitizedTitle}`,
       '',
@@ -282,9 +295,7 @@ export class SandboxModelRunner implements ModelRunner {
       `Sanitized ticket payload (${sanitized.length} chars) was analyzed by the sandbox runner.`,
       '',
       '## Draft plan',
-      `- Restate scope: ${sanitizedTitle.toLowerCase()}.`,
-      '- Identify touched modules and write a failing test sketch.',
-      '- Produce a draft patch; leave merge + edge cases to the human assignee.',
+      ...steps.map(step => '- ' + step),
       '',
       '## Remaining work (human hand-off)',
       '- Verify assumptions against the real repo.',
