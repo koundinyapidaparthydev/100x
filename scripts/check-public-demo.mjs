@@ -17,13 +17,13 @@ try {
     await click("Approve draft");
     await page.locator("summary").click();
     assert.match(await page.innerText("ol"), /Rejected[\s\S]*Approved/);
-    await click(/MVP-A/);
+    if(width<720) await page.selectOption("select","1"); else await click(/MVP-A/);
     await click(/Run sandbox/);
     assert.match(await page.inputValue("textarea"), /Retry once/);
-    await click(/MVP-C/);
+    if(width<720) await page.selectOption("select","2"); else await click(/MVP-C/);
     assert.equal(await page.locator("textarea").count(), 0);
     await click(/Assign to legal/);
-    await click(/MVP-B/);
+    if(width<720) await page.selectOption("select","0"); else await click(/MVP-B/);
     assert.match(await page.innerText(".draft"), /Verify staging/);
     assert.ok(
       await page.evaluate(

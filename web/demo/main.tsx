@@ -74,7 +74,7 @@ function Demo() {
     <>
       <header>
         <b>100x</b>
-        <span>Engineering / Ticket review</span>
+        <span>Acme Engineering　 /　 Triage</span>
         <button
           disabled={busy}
           onClick={() => {
@@ -86,14 +86,12 @@ function Demo() {
         </button>
       </header>
       <main>
-        <small>ACME ENGINEERING　 /　 SANDBOX</small>
-        <h1>Review queue</h1>
-        <p>
-          Run a privacy check, inspect the draft and decide what reaches the
-          team.
-        </p>
         <section>
           <aside>
+            <h1>Review queue <span>{tickets.length}</span></h1>
+            <select aria-label="Select ticket" value={index} disabled={busy} onChange={e=>select(Number(e.target.value))}>
+              {tickets.map(({item:i},n)=><option key={i.id} value={n}>{i.board.issueKey} · {i.title}</option>)}
+            </select>
             {tickets.map(({ item: i, status }, n) => (
               <button
                 key={i.id}
@@ -115,13 +113,14 @@ function Demo() {
             </small>
             <h2>{item.title}</h2>
             <p>{item.description}</p>
-            <div role="status">
+            <div className="meta"><span>Routing</span>{item.aiFirst?'AI draft → Engineer':'Legal team only'}<span>Status</span><div role="status">
               <strong>{t.status}</strong>
-            </div>
+            </div></div>
+            {!t.clean && item.aiFirst && <div className="path"><strong>Review steps</strong><ol><li>Mask contact details</li><li>Prepare a checklist</li><li>Wait for your approval</li></ol></div>}
             {t.clean && (
               <>
                 <h3>Privacy check · {t.count} redactions</h3>
-                <p className="safe">{t.clean}</p>
+                <p className="safe">{t.clean.split(/(user@cleared[.]invalid|[^ ]*[*][^ ]*)/g).map((word,i)=>i%2?<mark key={i}>{word}</mark>:word)}</p>
                 <h3>Implementation checklist</h3>
                 {review ? (
                   <textarea
@@ -145,7 +144,7 @@ function Demo() {
                 )}
               </>
             )}
-            {review ? (
+            <div className="actions">{review ? (
               <>
                 <button
                   className="primary"
@@ -173,7 +172,7 @@ function Demo() {
                 Assign to legal →
               </button>
             )}
-            {!!t.events.length && (
+            </div>{!!t.events.length && (
               <details key={item.id}>
                 <summary>Audit trail · {t.events.length} events</summary>
                 <ol>
