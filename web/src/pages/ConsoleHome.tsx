@@ -258,6 +258,10 @@ export default function ConsoleHome() {
         description="Manage people, platforms, and delivery for this workspace."
         actions={
           <div className="flex flex-wrap gap-2">
+            {import.meta.env.VITE_PUBLIC_DEMO ? <>
+              <Link to="/projects/MVP"><Button variant="secondary">Sample project</Button></Link>
+              <Link to="/projects/MVP/work/wi-mvp-b"><Button>Try a ticket →</Button></Link>
+            </> : <>
             <Link to="/console/users">
               <Button type="button" variant="secondary" data-testid="console-invite-cta">
                 <UserPlus size={16} aria-hidden="true" />
@@ -270,6 +274,7 @@ export default function ConsoleHome() {
                 Connect platforms
               </Button>
             </Link>
+            </>}
           </div>
         }
       />

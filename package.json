@@ -14,6 +14,7 @@
   },
   "packageManager": "npm@10.9.2",
   "scripts": {
+    "build:demo": "vite build --config web/demo/vite.config.ts",
     "dev": "npm run dev -w 100x-backend",
     "dev:backend": "npm run dev -w 100x-backend",
     "dev:web": "npm run dev -w 100x-web",

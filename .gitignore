@@ -32,3 +32,5 @@ web/playwright-report/
 web/test-results/
 web/blob-report/
 web/playwright/.cache/
+
+.firebase/

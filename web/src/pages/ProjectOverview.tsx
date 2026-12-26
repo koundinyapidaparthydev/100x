@@ -11,6 +11,8 @@ import { readDemoSession } from '../lib/session';
 import { countAttention, filterAuditForProject, findBoard } from '../lib/workQueue';
 import { projectRoutes } from '../lib/projectRoutes';
 import { formatNumber } from '../lib/format';
+import { CountUp, Reveal } from '../components/fx';
+import { Walkthrough } from '../components/fx/Walkthrough';
 
 async function loadProjectOverview(projectId: string): Promise<{
   boards: BoardHealth[];
@@ -115,6 +117,20 @@ export default function ProjectOverview() {
 
       {actionError && <p className="text-sm text-error">{actionError}</p>}
 
+      {import.meta.env.VITE_PUBLIC_DEMO && (
+        <Reveal className="rounded-card border border-outline-variant/70 bg-surface px-4 py-4 shadow-xs sm:px-6">
+          <ol className="grid grid-cols-4 text-center text-xs font-semibold sm:text-sm" aria-label="Sample ticket path">
+            {['Triage', 'Clear PII', 'Draft', 'Human review'].map((label, i) => (
+              <li key={label}><span className="mr-1 font-mono text-on-surface-variant">{i + 1}</span>{label}</li>
+            ))}
+          </ol>
+          <div className="fx-rail mx-[8%] mt-3" aria-hidden="true"><i /></div>
+          <p className="mt-3 text-center text-xs text-on-surface-variant">
+            Open a ticket below to run this path in your browser. <a className="font-semibold text-primary underline" href="#walkthrough">Watch how it works</a>
+          </p>
+        </Reveal>
+      )}
+
       {counts && (
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {(
@@ -124,25 +140,30 @@ export default function ProjectOverview() {
               ['Ready for review', counts.review, `${projectRoutes.work(projectId)}?filter=review`, 'surface-mint'],
               ['Blocked', counts.blocked, `${projectRoutes.work(projectId)}?filter=blocked`, 'surface-blush'],
             ] as const
-          ).map(([label, value, to, surface]) => (
+          ).map(([label, value, to, surface], index) => (
+            <Reveal key={label} delay={index * 0.08}>
             <Link
-              key={label}
               to={to}
-              className={`rounded-card border border-transparent p-3.5 shadow-xs transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${surface}`}
+              className={`fx-lift block rounded-card border border-transparent p-3.5 shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${surface}`}
             >
               <p className="text-sm opacity-80">{label}</p>
-              <p className="mt-1.5 text-2xl font-semibold tracking-tight">{formatNumber(value)}</p>
+              <p className="mt-1.5 text-2xl font-semibold tracking-tight"><CountUp value={value} /></p>
             </Link>
+            </Reveal>
           ))}
         </div>
       )}
 
-      <AttentionQueue projectId={projectId} workItems={data.workItems} approvals={data.approvals} />
+      <Reveal delay={0.1}>
+        <AttentionQueue projectId={projectId} workItems={data.workItems} approvals={data.approvals} />
+      </Reveal>
 
       <div className="grid gap-4 lg:grid-cols-2">
         <ProjectSyncState board={board} />
         <ProjectRecentActivity projectId={projectId} events={activity} />
       </div>
+
+      {import.meta.env.VITE_PUBLIC_DEMO && <Walkthrough />}
     </PageContainer>
   );
 }

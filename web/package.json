@@ -14,10 +14,12 @@
     "test:e2e:install": "playwright install chromium"
   },
   "dependencies": {
+    "@noble/hashes": "^1.8.0",
     "@tailwindcss/vite": "^4.1.14",
     "@vitejs/plugin-react": "^5.0.4",
     "clsx": "^2.1.1",
     "lucide-react": "^0.546.0",
+    "mermaid": "^13.0.0",
     "motion": "^12.23.24",
     "react": "19.1.0",
     "react-dom": "19.1.0",
@@ -28,6 +30,8 @@
   "devDependencies": {
     "@playwright/test": "^1.62.1",
     "@types/node": "^22.14.0",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
     "autoprefixer": "^10.4.21",
     "esbuild": "^0.25.0",
     "tailwindcss": "^4.1.14",

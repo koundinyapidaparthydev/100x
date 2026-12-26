@@ -65,6 +65,29 @@ async function loadTaskDetail(id: string): Promise<{
   return { workItem, job, securityLayers, auditTransitions };
 }
 
+function PublicReview({job, reload}: {job: AiJob & {review?:{decision:string;text:string}}, reload:()=>void}) {
+  const [text,setText]=useState(job.artifacts[0]?.content ?? '');
+  const [busy,setBusy]=useState(false);
+  const [error,setError]=useState('');
+  async function decide(decision:string){
+    setBusy(true);
+    try {
+      const response=await fetch('/api/v1/public-review',{method:'POST',body:JSON.stringify({jobId:job.id,decision,text})});
+      if(!response.ok)throw Error();
+      reload();
+    } catch {setError('Could not save your review. Refresh and try again.');}
+    finally {setBusy(false);}
+  }
+  if(job.review)return <div className="rounded-xl bg-surface-container p-4"><strong>Draft {job.review.decision}</strong><p className="whitespace-pre-wrap break-words">{job.review.text}</p></div>
+  return <div className="grid gap-3 rounded-xl border border-outline-variant p-4" data-testid="task-needs-review">
+    <strong>Review the sandbox draft</strong>
+    <textarea aria-label="Edit draft" className="rounded-lg border border-outline-variant bg-surface p-3" rows={9} value={text} onChange={e=>setText(e.target.value)} maxLength={5000}/>
+    <div className="flex flex-wrap gap-2"><Button disabled={busy||!text.trim()} onClick={()=>decide('approved')}>Approve draft</Button>
+    <Button variant="secondary" disabled={busy||!text.trim()} onClick={()=>decide('rejected')}>Reject draft</Button></div>
+    {error && <p role="alert">{error}</p>}
+  </div>
+}
+
 export default function TaskDetail() {
   const { id: legacyId, workItemId, projectId: routeProjectId } = useParams<{
     id?: string;
@@ -129,7 +152,7 @@ export default function TaskDetail() {
 
   const { workItem: wi, job, securityLayers, auditTransitions } = data;
   const projectId = routeProjectId ?? wi.board.projectId;
-  const hasArtifacts = Boolean(job?.artifacts.length);
+  const hasArtifacts = Boolean(job?.artifacts.length) && !(import.meta.env.VITE_PUBLIC_DEMO && wi.status === "Changes requested");
 
   return (
     <PageContainer width="detail" className="flex flex-col gap-6 font-body-md text-body-md antialiased" data-testid="task-detail-page">
@@ -263,7 +286,8 @@ export default function TaskDetail() {
               }
             />
           )}
-          {job?.state === 'ready_for_human' && (
+          {import.meta.env.VITE_PUBLIC_DEMO && job?.state === 'ready_for_human' && <PublicReview key={job.id} job={job} reload={reload}/>}
+          {!import.meta.env.VITE_PUBLIC_DEMO && job?.state === 'ready_for_human' && (
             <p
               className="rounded-lg border border-butter/25 bg-butter-container px-3 py-2 text-sm text-on-butter-container"
               data-testid="task-needs-review"

@@ -1,0 +1,9 @@
+.arch-diagram { overflow-x: auto; border: 1px solid var(--color-outline-variant); border-radius: 1rem; background: var(--color-surface); padding: 1rem; }
+.arch-diagram > div { min-width: 680px; }
+.arch-diagram svg { display: block; margin: 0 auto; height: auto; }
+.arch-diagram .flowchart-link.edge-pattern-solid { stroke-width: 2px; stroke-dasharray: 7 5; animation: arch-flow 1.1s linear infinite; }
+.arch-diagram .messageLine0 { stroke-dasharray: 8 4; animation: arch-flow 1.1s linear infinite; }
+.arch-diagram .node rect { rx: 10px; ry: 10px; }
+@keyframes arch-flow { to { stroke-dashoffset: -24; } }
+.arch-still .arch-diagram * { animation-play-state: paused !important; }
+@media (prefers-reduced-motion: reduce) { .arch-diagram * { animation: none !important; } }

@@ -8,9 +8,13 @@ const PRODUCT = [
   { to: '/platforms', label: 'Platforms' },
   { to: '/pricing', label: 'Pricing' },
   { to: '/blog', label: 'Blog' },
+  { to: '/architecture', label: 'Architecture' },
 ] as const;
 
-const ACCOUNT = [
+const ACCOUNT = import.meta.env.VITE_PUBLIC_DEMO ? [
+  { to: '/demo', label: 'Try demo' },
+  { to: '/projects/MVP', label: 'Sample project' },
+] : [
   { to: '/login', label: 'Log in' },
   { to: '/signup', label: 'Sign up' },
 ] as const;

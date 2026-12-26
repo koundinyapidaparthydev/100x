@@ -130,7 +130,7 @@ export function ConnectionSurfaces({ teaser = false }: ConnectionSurfacesProps) 
             className="mt-5"
           >
             <p className="mb-4 text-sm leading-6 text-on-surface-variant">{tab.blurb}</p>
-            <div className="grid gap-2 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
               {shown.map((service) => (
                 <ServiceChip key={service.id} service={service} />
               ))}

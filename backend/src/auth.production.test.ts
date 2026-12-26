@@ -35,6 +35,15 @@ describe('production auth posture', () => {
     return createApp(createSeedStore());
   }
 
+  it('disables public demo status and execution in production by default', async () => {
+    process.env.NODE_ENV = 'production';
+    process.env.AUTH_SESSION_SECRET = PROD_SECRET;
+    delete process.env.AUTH_ALLOW_DEMO_LOGIN;
+    const request = supertest(app());
+    await request.get('/api/v1/demo/status').expect(404);
+    await request.post('/api/v1/demo/run').expect(404);
+  });
+
   it('rejects demo login when NODE_ENV=production and AUTH_ALLOW_DEMO_LOGIN is unset', async () => {
     process.env.NODE_ENV = 'production';
     delete process.env.AUTH_ALLOW_DEMO_LOGIN;

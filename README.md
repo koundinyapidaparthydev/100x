@@ -1,5 +1,9 @@
 # 100x
 
+[Try the public demo](https://kp-100x-demo.web.app) · [Deployment and audit notes](PUBLIC_DEMO.md)
+
+Run the login ticket, compare the original and masked text, then edit and approve the checklist. Open the audit trail to inspect the handoff. The public build runs the sandbox pipeline locally in your browser.
+
 https://github.com/user-attachments/assets/4681c447-7b21-4248-825f-95665ba58899
 
 **AI-first work delegation platform** — reduce manual ticket work by letting AI complete a configurable share of each task (10–30%+) before a human engineer picks it up.

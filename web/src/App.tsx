@@ -1,4 +1,5 @@
 import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
+import { lazy, Suspense, useEffect } from 'react';
 import Layout from './components/Layout';
 import RequireAuth from './components/RequireAuth';
 import RequireOnboarding from './components/RequireOnboarding';
@@ -37,6 +38,7 @@ import IamImportWizard from './pages/IamImportWizard';
 import WorkspaceHome from './pages/WorkspaceHome';
 import Triage from './pages/Triage';
 import Flows from './pages/Flows';
+const Architecture = lazy(() => import('./pages/Architecture'));
 
 function RuntimeRoute() {
   return useLocation().hash === '#cloud' ? <Cloud /> : <Models />;
@@ -48,13 +50,21 @@ function LegacyRedirect({ to }: { to: string }) {
   return <Navigate replace to={`${pathname}${location.search}${targetHash ? `#${targetHash}` : location.hash}`} />;
 }
 
+function PublicDemoRoute() {
+  // The public demo is mounted by web/demo/entry.js before the app router.
+  // Links from the marketing app must do a document navigation so that entry can mount it.
+  useEffect(() => window.location.replace('/demo'), []);
+  return null;
+}
+
 export default function App() {
   return (
     <Router>
       <Routes>
         <Route path="/" element={<Home />} />
-        <Route path="/login" element={<Login />} />
-        <Route path="/signup" element={<Signup />} />
+        <Route path="/demo" element={import.meta.env.VITE_PUBLIC_DEMO ? <PublicDemoRoute /> : <Navigate to="/console" replace />} />
+        <Route path="/login" element={import.meta.env.VITE_PUBLIC_DEMO ? <Navigate to="/demo" replace /> : <Login />} />
+        <Route path="/signup" element={import.meta.env.VITE_PUBLIC_DEMO ? <Navigate to="/demo" replace /> : <Signup />} />
         <Route path="/auth/callback" element={<AuthCallback />} />
         <Route
           path="/auth/workspace"
@@ -64,6 +74,7 @@ export default function App() {
             </RequireAuth>
           }
         />
+        <Route path="/architecture" element={<Suspense fallback={<p className="p-8" role="status">Loading architecture…</p>}><Architecture /></Suspense>} />
         <Route path="/how-it-works" element={<HowItWorksPage />} />
         <Route path="/features" element={<Features />} />
         <Route path="/platforms" element={<Platforms />} />

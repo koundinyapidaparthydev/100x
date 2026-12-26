@@ -10,6 +10,8 @@ import {
   PipelineFlow,
   SKILL_PACKS,
 } from '../components/landing';
+import { Reveal } from '../components/fx';
+import { TicketJourney } from '../components/fx/TicketJourney';
 import { getService, MARKETING_SURFACE_IDS, marketingAvailability } from '../lib/serviceCatalog';
 
 export default function HowItWorksPage() {
@@ -17,30 +19,34 @@ export default function HowItWorksPage() {
     <MarketingShell testId="how-it-works-page">
       <header className="py-10 text-center sm:py-14">
         <MarketingWidth>
-          <div className="mx-auto max-w-2xl">
+          <Reveal className="mx-auto max-w-2xl">
             <p className="text-sm font-semibold tracking-tight text-primary">How it works</p>
             <h1 className="mt-2 font-serif text-4xl tracking-tight text-on-surface sm:text-5xl">
-              Two paths. One draft review.
+              Two paths. <span className="fx-ink">One draft review.</span>
             </h1>
             <p className="mt-4 text-base leading-7 text-on-surface-variant sm:text-lg sm:leading-8">
               Ticket work clears PII and produces a reviewed draft. Custom models train on governed
               data, then open an MR only after a person approves — then skills reach your agent tools.
             </p>
-          </div>
+            <div className="fx-rail mx-auto mt-8 max-w-md" aria-hidden="true"><i /></div>
+          </Reveal>
+          <Reveal className="mx-auto mt-10 max-w-3xl" delay={0.15}>
+            <TicketJourney />
+          </Reveal>
         </MarketingWidth>
       </header>
 
       <PipelineFlow />
 
       <MarketingWidth as="main">
-        <HowItWorks autoAdvance />
+        <Reveal><HowItWorks autoAdvance /></Reveal>
 
         <div className="border-t border-outline-variant/60">
-          <ConnectionSurfaces />
+          <Reveal><ConnectionSurfaces /></Reveal>
         </div>
 
         <div className="border-t border-outline-variant/60">
-          <DataCleanupDemo />
+          <Reveal><DataCleanupDemo /></Reveal>
         </div>
 
         <section
@@ -80,7 +86,7 @@ export default function HowItWorksPage() {
               return (
                 <li
                   key={id}
-                  className="flex items-center gap-3 border border-outline-variant/60 bg-surface-container-lowest px-3 py-2.5"
+                  className="fx-lift flex items-center gap-3 rounded-lg border border-outline-variant/60 bg-surface-container-lowest px-3 py-2.5"
                 >
                   <img src={svc.logo} alt="" className="h-7 w-7 rounded-lg" />
                   <span className="text-sm font-semibold text-on-surface">{svc.name}</span>
@@ -102,12 +108,15 @@ export default function HowItWorksPage() {
         <div className="mx-auto flex max-w-2xl flex-col items-center gap-3 border-t border-outline-variant/60 pb-10 pt-16 text-center">
           <p className="text-base text-on-surface-variant">Ready to review a draft yourself?</p>
           <div className="flex flex-wrap items-center justify-center gap-3">
+            <Link to="/architecture">
+              <Button variant="quiet">View architecture</Button>
+            </Link>
             <Link to="/features">
               <Button variant="secondary">Explore features</Button>
             </Link>
-            <Link to="/signup">
+            <Link to={import.meta.env.VITE_PUBLIC_DEMO ? '/demo' : '/signup'}>
               <Button variant="primary">
-                Start free <ArrowRight size={16} />
+                {import.meta.env.VITE_PUBLIC_DEMO ? 'Try demo' : 'Start free'} <ArrowRight size={16} />
               </Button>
             </Link>
           </div>

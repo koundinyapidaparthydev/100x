@@ -1,0 +1,39 @@
+/* Motion layer for the public 100x pages. Uses only shared theme tokens. */
+.fx-aurora { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
+.fx-aurora i { position: absolute; display: block; width: 46vw; height: 46vw; max-width: 720px; max-height: 720px; border-radius: 50%; opacity: .7; will-change: transform; }
+.fx-aurora i:nth-child(1) { left: -12vw; top: -16vw; background: radial-gradient(closest-side, var(--color-mint-container), transparent); animation: fx-drift 19s ease-in-out infinite alternate; }
+.fx-aurora i:nth-child(2) { right: -14vw; top: -12vw; background: radial-gradient(closest-side, var(--color-butter-container), transparent); animation: fx-drift 23s ease-in-out -7s infinite alternate-reverse; }
+.fx-aurora i:nth-child(3) { left: 30vw; top: 8vw; background: radial-gradient(closest-side, var(--color-primary-container), transparent); animation: fx-drift 27s ease-in-out -12s infinite alternate; }
+.fx-aurora::after { content: ''; position: absolute; inset: 0 0 auto; height: 900px; background-image: radial-gradient(color-mix(in srgb, var(--color-primary) 18%, transparent) 1px, transparent 1px); background-size: 26px 26px; -webkit-mask-image: linear-gradient(#000, transparent); mask-image: linear-gradient(#000, transparent); }
+@keyframes fx-drift { from { transform: translate3d(0,0,0) scale(1); } to { transform: translate3d(7vw, 5vw, 0) scale(1.18); } }
+
+.fx-progress { position: fixed; inset: 0 0 auto; z-index: 60; height: 3px; transform-origin: left; background: linear-gradient(90deg, var(--color-mint), var(--color-primary), var(--color-secondary)); }
+
+.fx-ink { background: linear-gradient(100deg, var(--color-primary) 0%, var(--color-secondary) 35%, var(--color-mint) 65%, var(--color-primary) 100%); background-size: 250% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: fx-pan 9s linear infinite; }
+@keyframes fx-pan { to { background-position: -250% 0; } }
+
+.fx-sheen { position: relative; display: inline-flex; overflow: hidden; border-radius: .75rem; }
+.fx-sheen::after { content: ''; position: absolute; inset: 0 auto 0 0; width: 40%; transform: translateX(-160%) skewX(-18deg); background: linear-gradient(90deg, transparent, rgb(255 255 255 / .45), transparent); animation: fx-sheen 4.5s ease-in-out infinite; pointer-events: none; }
+@keyframes fx-sheen { 0%, 55% { transform: translateX(-160%) skewX(-18deg); } 85%, 100% { transform: translateX(340%) skewX(-18deg); } }
+
+.fx-marquee { overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); }
+.fx-marquee > div { display: flex; width: max-content; animation: fx-marquee 38s linear infinite; }
+.fx-marquee:hover > div { animation-play-state: paused; }
+.fx-marquee ul { display: flex; gap: .75rem; padding-right: .75rem; }
+@keyframes fx-marquee { to { transform: translateX(-50%); } }
+
+.fx-lift { transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease; }
+.fx-lift:hover { transform: translateY(-4px); box-shadow: var(--shadow-elevated); border-color: color-mix(in srgb, var(--color-primary) 40%, transparent); }
+
+.fx-rail { position: relative; height: 3px; border-radius: 9px; background: var(--color-surface-container-high); }
+.fx-rail i { position: absolute; top: -4px; left: 0; width: 11px; height: 11px; border-radius: 50%; background: var(--color-primary); box-shadow: 0 0 0 5px color-mix(in srgb, var(--color-primary) 18%, transparent); animation: fx-travel 5s cubic-bezier(.5,0,.5,1) infinite; }
+@keyframes fx-travel { 0% { left: 0; opacity: 0; } 8% { opacity: 1; } 90% { opacity: 1; } 100% { left: calc(100% - 11px); opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .fx-aurora i, .fx-ink, .fx-marquee > div, .fx-rail i { animation: none !important; }
+  .fx-sheen::after, .fx-rail i { display: none; }
+  .fx-marquee ul[aria-hidden] { display: none; }
+  .fx-marquee > div { width: auto; }
+  .fx-marquee ul { flex-wrap: wrap; justify-content: center; }
+  .fx-lift:hover { transform: none; }
+}
