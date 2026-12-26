@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Link, NavLink } from 'react-router-dom';
 import { BrandLogo } from '../BrandLogo';
 import { Button } from '../ui';
+import { Aurora, ScrollProgress } from '../fx';
 import { MarketingFooter } from './MarketingFooter';
 import { MarketingWidth } from './MarketingWidth';
 
@@ -11,10 +12,8 @@ const NAV = [
   { to: '/platforms', label: 'Platforms' },
   { to: '/pricing', label: 'Pricing' },
   { to: '/blog', label: 'Blog' },
+  { to: '/architecture', label: 'Architecture' },
 ] as const;
-
-const WASH =
-  'radial-gradient(ellipse 90% 55% at 8% -5%, color-mix(in srgb, var(--color-mint-container) 75%, transparent), transparent 58%), radial-gradient(ellipse 70% 45% at 95% 5%, color-mix(in srgb, var(--color-butter-container) 70%, transparent), transparent 52%), radial-gradient(ellipse 50% 35% at 50% 100%, color-mix(in srgb, var(--color-primary-container) 45%, transparent), transparent 60%)';
 
 function navClass(isActive: boolean) {
   return `rounded-lg px-3 py-2 text-sm font-semibold transition-colors ${
@@ -33,19 +32,20 @@ export function MarketingShell({
 }) {
   return (
     <div
-      className="flex min-h-screen flex-col bg-background text-on-surface"
+      className="relative isolate flex min-h-screen flex-col bg-background text-on-surface"
       data-testid={testId}
-      style={{ backgroundImage: WASH }}
     >
+      <Aurora />
+      <ScrollProgress />
       <MarketingWidth
         as="nav"
-        className="flex items-center justify-between gap-4 py-4"
+        className="relative z-10 flex items-center justify-between gap-4 py-4"
       >
         <Link to="/" className="inline-flex items-center" aria-label="100x home">
           <BrandLogo size={28} withWordmark wordmarkClassName="font-serif text-lg font-normal tracking-tight" />
         </Link>
         <div className="flex min-w-0 items-center justify-end gap-1 sm:gap-2">
-          <div className="hidden items-center gap-1 lg:flex">
+          <div className="hidden items-center gap-0.5 xl:flex">
             {NAV.map((item) => (
               <NavLink key={item.to} to={item.to} className={({ isActive }) => navClass(isActive)}>
                 {item.label}
@@ -61,7 +61,7 @@ export function MarketingShell({
         </div>
       </MarketingWidth>
 
-      <MarketingWidth className="flex gap-1 overflow-x-auto pb-2 lg:hidden">
+      <MarketingWidth className="relative z-10 flex shrink-0 gap-1 overflow-x-auto pb-2 xl:hidden">
         {NAV.map((item) => (
           <NavLink
             key={item.to}
@@ -76,8 +76,10 @@ export function MarketingShell({
         </Link>
       </MarketingWidth>
 
-      <div className="flex-1">{children}</div>
-      <MarketingFooter />
+      <div className="relative z-10 flex-1">{children}</div>
+      <div className="relative z-10">
+        <MarketingFooter />
+      </div>
     </div>
   );
 }

@@ -8,6 +8,7 @@ const PRODUCT = [
   { to: '/platforms', label: 'Platforms' },
   { to: '/pricing', label: 'Pricing' },
   { to: '/blog', label: 'Blog' },
+  { to: '/architecture', label: 'Architecture' },
 ] as const;
 
 const ACCOUNT = import.meta.env.VITE_PUBLIC_DEMO ? [

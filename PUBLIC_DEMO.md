@@ -1,15 +1,15 @@
 # 100x public demo
 
-[Open the public demo](https://kp-100x-demo.web.app)
+[Open the public demo](https://kp-100x-demo.web.app/demo)
 
-1. Open the homepage and choose **Try demo**. No login is required.
-2. From Console, open **Try a ticket**, send MVP-B to the sandbox, review the draft, then approve or reject.
-3. Open the sample project, review another ticket, and check Audit for the decision.
-4. Use **Reset demo** to restore the sample workspace. Decisions persist for the browser tab until reset.
+1. The demo loads recent public GitHub issues from `github/docs`. Enter `owner/repo` or paste one public GitHub issue URL to load it directly.
+2. Select an issue, then choose **Create sample draft**.
+3. Edit the local sample and approve it or request changes. Decisions stay in this browser session; nothing is posted to GitHub.
+5. Use **Reset** to clear local decisions, or load another repository to start a fresh queue.
 
 ## What stays disabled
 
-The public build serves the original homepage and dashboard. Sample tickets run in the browser with the same seed, privacy firewall, job orchestrator, and sandbox runner. Live AI, Jira, OAuth, invites, billing, and other account changes stay disabled. Firebase Hosting is on Spark with billing off.
+The public `/demo` route reads public issues from the GitHub REST API and runs them through a deterministic browser sandbox. It requires no GitHub token. This is a sample draft only: it does not call an AI provider, clone a repository, run tests, charge credits, or write to GitHub. Linear, file uploads, private connections, OAuth, and real patch execution are not connected. Firebase Hosting is on Spark with billing off.
 
 ## Reproduce
 

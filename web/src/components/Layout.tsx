@@ -45,7 +45,7 @@ export default function Layout() {
         data-testid="sandbox-demo-banner"
         role="status"
       >
-        {import.meta.env.VITE_PUBLIC_DEMO ? <>Sandbox · Sample data only　<a className="underline" href="/projects/MVP">Open sample project</a>　<button className="underline" onClick={()=>{sessionStorage.removeItem("100x-public-v1"); window.location.assign("/demo")}}>Reset demo</button>　<a className="underline" href="/">Home page</a></> : "Sandbox demo — no live Jira"}
+        {import.meta.env.VITE_PUBLIC_DEMO ? <>Sandbox · Sample data only　<a className="underline" href="/projects/MVP">Open sample project</a>　<button className="underline" onClick={()=>{sessionStorage.removeItem("100x-public-v1"); window.location.assign("/demo")}}>Reset demo</button>　<a className="underline" href="/architecture">Architecture</a>　<a className="underline" href="/">Home page</a></> : "Sandbox demo — no live Jira"}
       </div>
       <Topbar
         onOpenNavigation={() => setNavigationOpen(true)}

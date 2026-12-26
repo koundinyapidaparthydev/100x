@@ -20,13 +20,36 @@ async function run(width) {
       page.url(),
     );
 
+  await page.goto(base + '/demo', { waitUntil: 'networkidle' });
+  await page.getByRole('heading', { name: 'Review a GitHub issue' }).waitFor();
+  await page.getByRole('list', { name: 'GitHub issue queue' }).waitFor();
+  await page.getByText('Read only · no sign-in required').waitFor();
+  await fit();
+
+  const issueUrl = await page.locator('.ticket-source a').getAttribute('href');
+  assert.ok(issueUrl);
+  await page.getByLabel('Repository or issue URL').fill(issueUrl);
+  await page.getByRole('button', { name: 'Load repository or issue' }).click();
+  await page.getByRole('list', { name: 'GitHub issue queue' }).waitFor();
+  await page.locator('.ticket-source a').waitFor();
+  assert.equal(await page.locator('.issue-list [role="listitem"]').count(), 1);
+  assert.equal(await page.locator('.ticket-body').evaluate((details) => !details.open), true);
+
+  await page.getByRole('button', { name: 'Create sample draft' }).click();
+  await page.getByLabel('Edit draft').waitFor();
+  await page.getByRole('button', { name: 'Approve draft' }).click();
+  await page.getByText('Decision saved in this browser session. Choose another issue to continue.').waitFor();
+
   await page.goto(base, { waitUntil: 'networkidle' });
   await page.locator('h1').filter({ hasText: 'Decide what happens' }).waitFor();
   await fit();
-
   await page.getByRole('link', { name: /Try demo/i }).first().click();
-  await page.waitForURL('**/console');
-  await page.getByText('Try a ticket →').waitFor();
+  await page.waitForURL('**/demo');
+  await page.getByRole('heading', { name: 'Review a GitHub issue' }).waitFor();
+  await fit();
+
+  await page.goto(base + '/projects/MVP', { waitUntil: 'networkidle' });
+  await page.getByText('Code MVP sandbox', { exact: true }).first().waitFor();
   await fit();
 
   await page.getByRole('link', { name: 'Sample project' }).first().click();
@@ -75,7 +98,8 @@ async function run(width) {
   assert.equal(blocked.invite, 403);
 
   await page.getByRole('button', { name: 'Reset demo' }).click();
-  await page.waitForURL('**/console');
+  await page.waitForURL('**/demo');
+  await page.getByRole('heading', { name: 'Review a GitHub issue' }).waitFor();
   await page.goto(base + '/projects/MVP/work/wi-mvp-b', { waitUntil: 'networkidle' });
   await page.getByTestId('task-ai-first').waitFor();
   assert.deepEqual(errors, []);

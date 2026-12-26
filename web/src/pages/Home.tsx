@@ -1,4 +1,5 @@
-import { motion } from 'motion/react';
+import { useEffect, useRef, useState } from 'react';
+import { animate, motion, useInView, useReducedMotion } from 'motion/react';
 import { ArrowRight } from 'lucide-react';
 import { Link, Navigate } from 'react-router-dom';
 import { postAuthPath } from '../lib/onboardingStorage';
@@ -14,6 +15,20 @@ import {
   PipelineFlow,
   PlatformsSurfaces,
 } from '../components/landing';
+import { CountUp, Marquee, Reveal } from '../components/fx';
+import { TicketJourney } from '../components/fx/TicketJourney';
+import { getService, MARKETING_SURFACE_IDS } from '../lib/serviceCatalog';
+
+const CONNECTORS = [
+  ...MARKETING_SURFACE_IDS.boards,
+  ...MARKETING_SURFACE_IDS.conversation,
+  ...MARKETING_SURFACE_IDS.agents,
+]
+  .map((id) => getService(id))
+  .filter((svc) => svc !== undefined && svc !== null)
+  .slice(0, 16);
+
+const HEADLINE = ['Decide', 'what', 'happens', 'to', 'each'];
 
 /** Animated donut — hours saved vs remaining week. */
 function ImpactDonut({
@@ -30,9 +45,19 @@ function ImpactDonut({
   const r = 42;
   const c = 2 * Math.PI * r;
   const dash = (savedPct / 100) * c;
+  const ref = useRef<HTMLDivElement>(null);
+  const inView = useInView(ref, { once: true });
+  const reduced = useReducedMotion();
+  const [shown, setShown] = useState(0);
+  useEffect(() => {
+    if (!inView) return;
+    if (reduced) { setShown(savedPct); return; }
+    const controls = animate(0, savedPct, { duration: 1.2, delay, onUpdate: (v) => setShown(Math.round(v)) });
+    return () => controls.stop();
+  }, [inView, reduced, savedPct, delay]);
   return (
-    <div className="flex flex-col items-center text-center">
-      <svg className="h-36 w-36 text-primary" viewBox="0 0 100 100" aria-hidden="true">
+    <div ref={ref} className="fx-lift flex flex-col items-center rounded-2xl border border-outline-variant/60 bg-surface-container-lowest/80 px-4 py-6 text-center">
+      <svg className="h-36 w-36 text-primary" viewBox="0 0 100 100" role="img" aria-label={`${savedPct}%`}>
         <circle cx="50" cy="50" r={r} fill="none" stroke="var(--color-surface-container)" strokeWidth="12" />
         <motion.circle
           cx="50"
@@ -57,7 +82,7 @@ function ImpactDonut({
           className="fill-on-surface"
           style={{ fontSize: 18, fontFamily: 'var(--font-serif)', fontWeight: 600 }}
         >
-          {savedPct}%
+          {shown}%
         </text>
       </svg>
       <p className="mt-3 font-serif text-2xl tracking-tight text-on-surface sm:text-3xl">{label}</p>
@@ -89,14 +114,17 @@ export default function Home() {
                 </p>
               </div>
               <h1 className="mt-4 text-3xl font-semibold tracking-tight text-on-surface sm:text-4xl lg:text-[2.75rem] lg:leading-[1.12]">
-                Decide what happens to each work item.
+                {HEADLINE.map((word, i) => (
+                  <motion.span key={word} className="inline-block whitespace-pre" initial={{ opacity: 0, y: 18, filter: 'blur(6px)' }} animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }} transition={{ delay: 0.15 + i * 0.09, duration: 0.45 }}>{`${word} `}</motion.span>
+                ))}
+                <motion.span className="fx-ink inline-block" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.65, duration: 0.6 }}>work item.</motion.span>
               </h1>
               <p className="mt-3 text-base leading-7 text-on-surface-variant sm:text-lg sm:leading-8">
                 Connect boards and channels, clear PII, run in your cloud, review a draft with a
                 human — then train custom models and ship skills into Cursor, Claude Code, and more.
               </p>
               <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
-                <Link to={import.meta.env.VITE_PUBLIC_DEMO ? "/demo" : "/signup"}>
+                <Link to={import.meta.env.VITE_PUBLIC_DEMO ? "/demo" : "/signup"} className="fx-sheen">
                   <Button variant="primary">
                     {import.meta.env.VITE_PUBLIC_DEMO ? "Try demo" : "Start free"} <ArrowRight size={16} />
                   </Button>
@@ -111,6 +139,16 @@ export default function Home() {
             </motion.div>
           </MarketingWidth>
         </header>
+
+        <MarketingWidth className="pb-10">
+          <motion.div className="mx-auto max-w-3xl" initial={{ opacity: 0, y: 30, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ duration: 0.7, delay: 0.35, ease: [0.22, 1, 0.36, 1] }}>
+            <TicketJourney />
+          </motion.div>
+          <div className="mt-8">
+            <Marquee items={CONNECTORS} label="Boards, channels and agent tools in the 100x catalog" />
+            <p className="mt-2 text-center text-xs text-on-surface-variant">Catalog includes planned connectors; availability is labelled below.</p>
+          </div>
+        </MarketingWidth>
 
         <motion.div
           initial={{ opacity: 0, y: 16 }}
@@ -173,7 +211,7 @@ export default function Home() {
                     Example week · 40 tickets
                   </p>
                   <p className="mt-2 font-serif text-5xl tracking-tight text-on-surface sm:text-6xl">
-                    27.5h
+                    <CountUp value={27.5} decimals={1} suffix="h" />
                   </p>
                   <p className="mt-1 text-base text-on-surface-variant">warm-start capacity / week</p>
                 </div>
@@ -224,11 +262,22 @@ export default function Home() {
             </motion.div>
           </section>
 
-          <PlatformsSurfaces teaser />
+          <Reveal><PlatformsSurfaces teaser /></Reveal>
 
-          <ConnectionSurfaces teaser />
+          <Reveal><ConnectionSurfaces teaser /></Reveal>
 
-          <HowItWorks variant="compact" autoAdvance />
+          <Reveal><HowItWorks variant="compact" autoAdvance /></Reveal>
+
+          <Reveal>
+            <Link to="/architecture" className="fx-lift mb-14 flex flex-col gap-4 rounded-2xl border border-outline-variant/70 bg-surface-container-lowest p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
+              <span>
+                <span className="text-sm font-semibold text-primary">Architecture</span>
+                <span className="mt-1 block font-serif text-2xl tracking-tight sm:text-3xl">See what is live, what is built, what is planned.</span>
+                <span className="mt-2 block text-sm text-on-surface-variant">System diagrams, the review flow and the design rules behind it.</span>
+              </span>
+              <span className="inline-flex items-center gap-2 text-sm font-semibold text-primary">Explore <ArrowRight size={16} /></span>
+            </Link>
+          </Reveal>
 
           <section className="border-t border-outline-variant/60 py-14 sm:py-16" aria-labelledby="who-heading">
             <div className="mx-auto max-w-2xl text-center">
@@ -253,6 +302,7 @@ export default function Home() {
                 },
               ].map((item, i) => (
                 <motion.div
+                  className="fx-lift rounded-2xl border border-outline-variant/60 bg-surface-container-lowest/80 p-5"
                   key={item.role}
                   initial={{ opacity: 0, y: 12 }}
                   whileInView={{ opacity: 1, y: 0 }}
