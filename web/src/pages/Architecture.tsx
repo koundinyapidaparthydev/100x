@@ -91,7 +91,6 @@ export default function Architecture() {
             {parts.map((part) => (
               <div key={part.title}>
                 <h3 className="mt-10 text-xl font-semibold">{part.title}</h3>
-                {part.text && <p className="mt-1 max-w-3xl text-sm leading-6 text-on-surface-variant">{part.text}</p>}
                 <MermaidDiagram chart={part.chart} label={part.title} description={part.text || `${part.title} diagram`} />
               </div>
             ))}
