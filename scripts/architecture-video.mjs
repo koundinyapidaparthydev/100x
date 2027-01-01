@@ -1,5 +1,5 @@
-// Renders the narrated design video from HLD.md and LLD.md. Needs macOS `say` and ffmpeg.
-// Usage: node scripts/architecture-video.mjs <narration.json> <output-name>
+// Renders the narrated design video from HLD.md and LLD.md. Needs ffmpeg and a Sarvam AI key.
+// Usage: SARVAM_API_KEY=... node scripts/architecture-video.mjs <narration.json> <output-name>
 import { chromium } from '@playwright/test'
 import { execFileSync } from 'node:child_process'
 import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
@@ -7,7 +7,19 @@ import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 
 const [config, output] = process.argv.slice(2)
-const { brand, accent, mermaid: library, sources, slides } = JSON.parse(readFileSync(config, 'utf8'))
+const key = process.env.SARVAM_API_KEY
+if (!key) throw Error('Set SARVAM_API_KEY.')
+const { voice, spoken = {}, brand, accent, mermaid: library, sources, slides } = JSON.parse(readFileSync(config, 'utf8'))
+// `spoken` respells words for the voice only, so captions keep the written form.
+async function speak(text) {
+  const say = Object.entries(spoken).reduce((all, [from, to]) => all.replaceAll(from, to), text)
+  const response = await fetch('https://api.sarvam.ai/text-to-speech', {
+    method: 'POST', headers: { 'Content-Type': 'application/json', 'api-subscription-key': key }, signal: AbortSignal.timeout(90000),
+    body: JSON.stringify({ text: say, target_language_code: 'en-IN', speaker: voice, model: 'bulbul:v3', speech_sample_rate: 48000 }),
+  })
+  if (!response.ok) throw Error(`Sarvam ${response.status}: ${(await response.text()).slice(0, 300)}`)
+  return Buffer.from((await response.json()).audios[0], 'base64')
+}
 const diagrams = new Map()
 for (const file of sources) {
   for (const [, title, code] of readFileSync(file, 'utf8').matchAll(/^## (.+)\n(?:(?!^## )[\s\S])*?```mermaid\n([\s\S]*?)```/gm)) diagrams.set(title.trim(), code)
@@ -42,14 +54,14 @@ for (const [index, slide] of slides.entries()) {
     window.mermaid.initialize({ startOnLoad: false, theme: 'base', themeVariables: { fontSize: '17px', primaryColor: '#fff', primaryBorderColor: '#1e1e1e', primaryTextColor: '#1e1e1e', lineColor: accent, actorBkg: '#fff' } })
     main.innerHTML = (await window.mermaid.render('drawing', code)).svg
   }, { slide, code, brand, accent, count: `${index + 1}/${slides.length}` })
-  const image = join(work, `${index}.png`), audio = join(work, `${index}.aiff`), part = join(work, `${index}.mp4`)
+  const image = join(work, `${index}.png`), audio = join(work, `${index}.wav`), part = join(work, `${index}.mp4`)
   await page.screenshot({ path: image })
-  run('say', ['-v', 'Samantha', '-r', '172', '-o', audio, slide.say])
+  writeFileSync(audio, await speak(slide.say))
   const seconds = Number(run('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', audio])) + 0.7
   run('ffmpeg', ['-y', '-loop', '1', '-framerate', '25', '-i', image, '-i', audio, '-af', 'apad', '-t', String(seconds),
     '-c:v', 'libx264', '-tune', 'stillimage', '-pix_fmt', 'yuv420p', '-vf', 'scale=1280:720', '-c:a', 'aac', '-ar', '44100', '-ac', '1', '-b:a', '96k', part])
   // One caption per sentence, timed by its share of the narration.
-  const sentences = slide.say.match(/[^.!?]+[.!?]+/g) ?? [slide.say]
+  const sentences = slide.say.match(/[^.!?]+[.!?]+(?=\s|$)/g) ?? [slide.say]
   let at = clock
   for (const sentence of sentences) {
     const length = (seconds - 0.7) * sentence.length / sentences.join('').length
