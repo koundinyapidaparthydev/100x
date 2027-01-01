@@ -1,5 +1,6 @@
 import {createRouter} from '../../backend/src/routes'
-import {emitAudit,createSeedStore} from '../../backend/src/store'
+import {createSeedStore} from '../../backend/src/store'
+import {reviewDraft} from '../../backend/src/reviewDraft'
 import {applyDemoSeed} from '../../backend/src/demoSeed'
 import {SandboxModelRunner} from '../../backend/src/runners/model'
 import {SandboxBoardConnector} from '../../backend/src/connectors/board'
@@ -46,15 +47,7 @@ export async function start(){
    if(path==='/public-review' && method==='POST'){
      const body=typeof init.body==='string'?init.body:await (input instanceof Request?input.text():Promise.resolve('{}'))
      const {jobId,decision,text}=JSON.parse(body||'{}')
-     const job=store.jobs.find(j=>j.id===jobId)
-     const ticket=store.workItems.find(w=>w.lastAiJobId===jobId)
-     if(!ticket||job?.state!=='ready_for_human'||job.review||!['approved','rejected'].includes(decision)||!text?.trim())return Response.json({error:'Invalid review'},{status:400})
-     job.review={decision,text}
-     ticket.aiStatus='none'
-     ticket.status=decision==='approved'?'Approved':'Changes requested'
-     ticket.updatedAt=new Date().toISOString()
-     if(decision==='rejected')ticket.lastTriageDecision=null
-     emitAudit(store,{type:'user',id:user.id},'draft.'+decision,{type:'work_item',id:ticket.id},{jobId,workItemId:ticket.id})
+     if(!reviewDraft(store,{jobId,decision,text},{type:'user',id:user.id}))return Response.json({error:'Invalid review'},{status:400})
      save()
      return Response.json({ok:true})
    }

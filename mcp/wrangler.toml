@@ -1,0 +1,36 @@
+name = "kp-mcp"
+main = "src/index.ts"
+compatibility_date = "2026-12-17"
+compatibility_flags = ["nodejs_compat", "global_fetch_strictly_public"]
+workers_dev = true
+
+[vars]
+PUBLIC_URL = "https://kp-mcp.live-demo-service.workers.dev"
+GITHUB_CLIENT_ID = ""
+
+# Secret: GITHUB_CLIENT_SECRET (wrangler secret put GITHUB_CLIENT_SECRET)
+
+[[kv_namespaces]]
+binding = "OAUTH_KV"
+
+# Private link to the HackerProof browser and its shared daily pool.
+[[services]]
+binding = "REVIEWS"
+service = "kp-live-demo"
+entrypoint = "McpReviews"
+
+[[durable_objects.bindings]]
+name = "WORKSPACES"
+class_name = "Workspace"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Workspace"]
+
+[[ratelimits]]
+name = "LOGIN_LIMIT"
+namespace_id = "7101"
+simple = { limit = 30, period = 60 }
+
+[observability]
+enabled = true

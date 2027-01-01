@@ -21,6 +21,7 @@ import HowItWorksPage from './pages/HowItWorksPage';
 import Features from './pages/Features';
 import Platforms from './pages/Platforms';
 import Pricing from './pages/Pricing';
+import ConnectAi from './pages/ConnectAi';
 import Blog from './pages/Blog';
 import BlogPost from './pages/BlogPost';
 import Signup from './pages/Signup';
@@ -79,6 +80,7 @@ export default function App() {
         <Route path="/features" element={<Features />} />
         <Route path="/platforms" element={<Platforms />} />
         <Route path="/pricing" element={<Pricing />} />
+        <Route path="/connect-ai" element={<ConnectAi />} />
         <Route path="/blog" element={<Blog />} />
         <Route path="/blog/:slug" element={<BlogPost />} />
         <Route

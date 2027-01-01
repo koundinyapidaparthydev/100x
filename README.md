@@ -19,6 +19,14 @@ See [DEMO.md](DEMO.md) for the 5-click path, env vars, and what this demo will n
 
 100x sits between your issue board (Jira, Canvas, or similar) and your distributed teams (India, US, Australia, or anywhere). Managers control whether AI runs first, which model/platform/cloud to use, token budgets, and how strictly PII and customer data are blocked from AI.
 
+## Use 100x from your own AI
+
+```bash
+claude mcp add --transport http 100x https://kp-mcp.live-demo-service.workers.dev/100x/mcp
+```
+
+Sign in with GitHub to get a private workspace. Your AI writes drafts; 100x masks personal data, applies your rules and records decisions. [Setup and data notes](https://kp-100x-demo.web.app/connect-ai) · [Connector code](mcp/README.md)
+
 ## Why this exists
 
 Today’s flow is mostly human-heavy:
