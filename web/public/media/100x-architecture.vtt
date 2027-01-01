@@ -1,73 +1,73 @@
 WEBVTT
 
-00:00:00.000 --> 00:00:02.072
-This is how one hundred x works.
+00:00:00.000 --> 00:00:01.725
+This is how 100x works.
 
-00:00:02.072 --> 00:00:06.670
-A I writes drafts, private data is masked first, and a person decides.
+00:00:01.725 --> 00:00:06.977
+AI writes drafts, private data is masked first, and a person decides.
 
-00:00:06.670 --> 00:00:10.296
+00:00:06.977 --> 00:00:11.178
 First the high level design, then the low level design.
 
-00:00:10.996 --> 00:00:14.423
-You can try the public web demo, or connect your own A I app.
+00:00:11.878 --> 00:00:15.427
+You can try the public web demo, or connect your own AI app.
 
-00:00:14.423 --> 00:00:18.187
+00:00:15.427 --> 00:00:19.390
 The connector signs you in with GitHub and can copy public issues.
 
-00:00:18.187 --> 00:00:21.670
+00:00:19.390 --> 00:00:23.057
 The demo calls the review service only for a run you approve.
 
-00:00:22.370 --> 00:00:29.112
+00:00:23.757 --> 00:00:31.572
 The same rules for masking, policy and audit are reused by the sample workspace, the connector and the product backend.
 
-00:00:29.112 --> 00:00:32.172
+00:00:31.572 --> 00:00:35.118
 The connector gives each person a separate workspace.
 
-00:00:32.172 --> 00:00:34.665
+00:00:35.118 --> 00:00:38.008
 The product backend currently runs locally.
 
-00:00:35.365 --> 00:00:38.007
-Your A I app registers and asks for access.
+00:00:38.708 --> 00:00:41.727
+Your AI app registers and asks for access.
 
-00:00:38.007 --> 00:00:40.833
+00:00:41.727 --> 00:00:45.034
 You approve, and GitHub confirms who you are.
 
-00:00:40.833 --> 00:00:43.229
+00:00:45.034 --> 00:00:47.838
 Only your public profile is requested.
 
-00:00:43.929 --> 00:00:46.991
-The workspace masks the ticket before your A I sees it.
+00:00:48.538 --> 00:00:52.019
+The workspace masks the ticket before your AI sees it.
 
-00:00:46.991 --> 00:00:48.606
+00:00:52.019 --> 00:00:53.889
 Blocked data stops the work.
 
-00:00:48.606 --> 00:00:51.390
-Otherwise your A I writes a draft and submits it.
+00:00:53.889 --> 00:00:57.047
+Otherwise your AI writes a draft and submits it.
 
-00:00:51.390 --> 00:00:54.286
+00:00:57.047 --> 00:01:00.400
 Nothing is accepted until you approve or reject it.
 
-00:00:54.986 --> 00:00:57.125
+00:01:01.100 --> 00:01:03.598
 Every job moves through fixed states.
 
-00:00:57.125 --> 00:00:59.611
+00:01:03.598 --> 00:01:06.501
 It can stop for blocked data or a failure.
 
-00:00:59.611 --> 00:01:01.635
+00:01:06.501 --> 00:01:08.865
 A finished job waits for a person.
 
-00:01:02.335 --> 00:01:05.188
+00:01:09.565 --> 00:01:12.245
 Each workspace allows two hundred calls a day.
 
-00:01:05.188 --> 00:01:07.670
+00:01:12.245 --> 00:01:14.575
 If a rule fails, changes are discarded.
 
-00:01:07.670 --> 00:01:11.330
+00:01:14.575 --> 00:01:18.013
 Otherwise only changed rows are saved, in one transaction.
 
-00:01:12.030 --> 00:01:15.274
+00:01:18.713 --> 00:01:22.076
 A workspace holds tickets, policies and audit events.
 
-00:01:15.274 --> 00:01:19.190
+00:01:22.076 --> 00:01:26.137
 A ticket can have drafts, and each draft can have one decision.
