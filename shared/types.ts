@@ -235,6 +235,8 @@ export interface AiJob {
   error: string | null;
   createdAt: string;
   finishedAt: string | null;
+  /** A person's decision on a finished draft, with the text they accepted or rejected. */
+  review?: { decision: 'approved' | 'rejected'; text: string };
 }
 
 // ---------------------------------------------------------------------------

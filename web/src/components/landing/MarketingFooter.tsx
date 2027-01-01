@@ -6,6 +6,7 @@ const PRODUCT = [
   { to: '/how-it-works', label: 'How it works' },
   { to: '/features', label: 'Features' },
   { to: '/platforms', label: 'Platforms' },
+  { to: '/connect-ai', label: 'Use with your AI' },
   { to: '/pricing', label: 'Pricing' },
   { to: '/blog', label: 'Blog' },
   { to: '/architecture', label: 'Architecture' },
