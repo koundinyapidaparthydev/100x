@@ -1,0 +1,16 @@
+{
+  "brand": "100x",
+  "accent": "#4f63b6",
+  "mermaid": "node_modules/mermaid/dist/mermaid.min.js",
+  "sources": ["docs/HLD.md", "docs/LLD.md"],
+  "slides": [
+    { "title": "How 100x works", "heading": "AI drafts. Private data is masked. A person decides.", "say": "This is how one hundred x works. A I writes drafts, private data is masked first, and a person decides. First the high level design, then the low level design." },
+    { "title": "System context", "diagram": "System context", "say": "You can try the public web demo, or connect your own A I app. The connector signs you in with GitHub and can copy public issues. The demo calls the review service only for a run you approve." },
+    { "title": "Containers", "diagram": "Containers", "say": "The same rules for masking, policy and audit are reused by the sample workspace, the connector and the product backend. The connector gives each person a separate workspace. The product backend currently runs locally." },
+    { "title": "Signing in", "diagram": "Connecting and signing in", "say": "Your A I app registers and asks for access. You approve, and GitHub confirms who you are. Only your public profile is requested." },
+    { "title": "One draft, step by step", "diagram": "One draft, step by step", "say": "The workspace masks the ticket before your A I sees it. Blocked data stops the work. Otherwise your A I writes a draft and submits it. Nothing is accepted until you approve or reject it." },
+    { "title": "Job states", "diagram": "Job states", "say": "Every job moves through fixed states. It can stop for blocked data or a failure. A finished job waits for a person." },
+    { "title": "Storage and limits", "diagram": "Workspace storage and limits", "say": "Each workspace allows two hundred calls a day. If a rule fails, changes are discarded. Otherwise only changed rows are saved, in one transaction." },
+    { "title": "Data model", "diagram": "Data model", "say": "A workspace holds tickets, policies and audit events. A ticket can have drafts, and each draft can have one decision." }
+  ]
+}

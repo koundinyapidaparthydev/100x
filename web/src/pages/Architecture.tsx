@@ -6,8 +6,19 @@ import { Reveal } from '../components/fx';
 import { MermaidDiagram } from '../components/architecture/MermaidDiagram';
 import { COMPONENTS, DIAGRAMS, LEGEND, PLANNED, RULES, STATUS, type Status } from '../lib/architectureContent';
 import '../components/architecture/architecture.css';
+import hld from '../../../docs/HLD.md?raw';
+import lld from '../../../docs/LLD.md?raw';
+
+/** Each `## title` in a design document, with its first diagram. */
+const designs = (source: string) => [...source.matchAll(/^## (.+)\n((?:(?!^## )[\s\S])*?)```mermaid\n([\s\S]*?)```/gm)]
+  .map(([, title, text, chart]) => ({ title, text: text.trim(), chart }));
+const HLD = designs(hld);
+const LLD = designs(lld);
 
 const SECTIONS = [
+  ['walkthrough', 'Video'],
+  ['hld', 'HLD'],
+  ['lld', 'LLD'],
   ['live', 'Live demo'],
   ['flow', 'Review flow'],
   ['sandbox', 'Sample workspace'],
@@ -66,6 +77,26 @@ export default function Architecture() {
             </button>
           </nav>
         </header>
+
+        <Section id="walkthrough" status="repo" title="Watch how it works" intro="A narrated walkthrough of the high-level and low-level design below.">
+          <video controls preload="none" playsInline poster="/media/100x-architecture.jpg" aria-label="Narrated design walkthrough" className="mt-6 aspect-video w-full rounded-2xl border border-outline-variant bg-black">
+            <source src="/media/100x-architecture.webm" type="video/webm" />
+            <source src="/media/100x-architecture.mp4" type="video/mp4" />
+            <track kind="captions" src="/media/100x-architecture.vtt" srcLang="en" label="English" />
+          </video>
+        </Section>
+
+        {([['hld', 'High-level design', HLD], ['lld', 'Low-level design', LLD]] as const).map(([id, title, parts]) => (
+          <Section key={id} id={id} status="repo" title={title} intro="Drawn from the code. The MCP connector is deployed; the broader product backend runs locally.">
+            {parts.map((part) => (
+              <div key={part.title}>
+                <h3 className="mt-10 text-xl font-semibold">{part.title}</h3>
+                {part.text && <p className="mt-1 max-w-3xl text-sm leading-6 text-on-surface-variant">{part.text}</p>}
+                <MermaidDiagram chart={part.chart} label={part.title} description={part.text || `${part.title} diagram`} />
+              </div>
+            ))}
+          </Section>
+        ))}
 
         <Section id="live" status="live" title="Public repository-review demo" intro="The Try demo page. A browser app on static hosting talks to a small edge service, which forwards approved work to an isolated review service.">
           <MermaidDiagram {...DIAGRAMS.live} />
