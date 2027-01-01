@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Check, Copy } from 'lucide-react';
 import { Button } from '../components/ui';
 import { MarketingShell, MarketingWidth } from '../components/landing';
-import { HUNDREDX_MCP_URL } from '../lib/connectors';
+import { HUNDREDX_MCP_URL, HUNDREDX_SIGN_IN_READY } from '../lib/connectors';
 
 const CLAUDE_CODE = `claude mcp add --transport http 100x ${HUNDREDX_MCP_URL}`;
 
@@ -50,6 +50,12 @@ export default function ConnectAi() {
           <p className="mt-4 text-lg leading-8 text-on-surface-variant">
             Your AI writes the draft. 100x masks personal data first, applies your rules and records each decision. You approve or reject.
           </p>
+
+          {!HUNDREDX_SIGN_IN_READY && (
+            <p role="status" className="mt-6 rounded-lg border border-butter/30 bg-butter-container px-4 py-3 text-base text-on-butter-container">
+              Coming soon: GitHub sign-in isn't open yet, so connecting won't work today.
+            </p>
+          )}
 
           <section className="mt-10" aria-labelledby="connect-address">
             <h2 id="connect-address" className={heading}>Connector address</h2>
